@@ -17,11 +17,14 @@ KUR_TARIHI = "GG.AA.YYYY"                          # <- DEGISTIR (veya "Tum tekl
 RFQ_ADI    = "RFQ Adi"                             # <- DEGISTIR
 
 # Kurlar: 1 birim yabanci para = kac USD
-# Tum teklifler USD ise sadece {"USD": 1.0} yeter
+# HEDEF DAIMA USD. Tum teklifler USD ise sadece {"USD": 1.0} yeter.
+# USD disinda birim varsa kurlar CANLI cekilir (Adim 4) — ASLA tahmin/1:1 yok.
+# Deger = 1/(1 USD = X birim). Ornek: 1 USD = 0.92 EUR -> KUR["EUR"] = 1/0.92 = 1.0870
 KUR = {
     "USD": 1.0,
-    # "EUR": 1.08,
-    # "TRY": 0.028,
+    # "EUR": 1.0870,   # canli cekilen kurdan
+    # "TRY": 0.0217,
+    # "GBP": 1.2690,
 }
 
 # RFQ kalemleri — PDF/Excel'den cikarilan siraya gore
@@ -38,10 +41,14 @@ suppliers = [
     #     "name":      "KisaAd",           # sutun basliginda gorununur
     #     "full_name": "Tam Firma Adi",
     #     "color":     "D9E1F2",
-    #     "currency":  "USD",
+    #     "currency":  "USD",              # bu firmanin VARSAYILAN para birimi
+    #     # Opsiyonel — firma kalem bazinda farkli birim kullaniyorsa (USD+EUR+TL+GBP):
+    #     # "item_currency": {4: "USD", 11: "EUR", 12: "TRY"},  # istisna kalemler
+    #     #   -> manuel cevirme YOK; script her kalemi kendi biriminden USD'ye cevirir.
+    #     #   -> KUR dict'inde gecen tum birimler bulunmali.
     #     "prices": {
-    #         1: 100.00,
-    #         2: None,    # N/A — teklif verilmemis
+    #         1: 100.00,    # her fiyat KENDI orijinal biriminde yazilir (cevirme yok)
+    #         2: None,      # N/A — teklif verilmemis
     #     },
     #     "delivery": "6 to 8 Weeks",       # varsayilan teslim suresi (tum kalemler)
     #     # Opsiyonel: kalem bazli farkli teslim sureleri

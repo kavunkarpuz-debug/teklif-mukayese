@@ -37,13 +37,28 @@ NOTLAR    = list(getattr(_veri, 'NOTLAR',    []))
 AI_ANALIZ = getattr(_veri, 'AI_ANALIZ', '')
 
 # Para birimi notlarini otomatik ekle (basa)
+# Hedef para birimi DAIMA USD. Bir tedarikci kalem bazinda farkli para birimi
+# kullanabilir ("item_currency" override); tum yabanci birimler notta listelenir.
+def _sup_currencies(sup):
+    base = sup.get("currency", "USD")
+    ovr  = sup.get("item_currency", {})
+    currs = set()
+    for n, p in sup.get("prices", {}).items():
+        if p is not None:
+            currs.add(ovr.get(n, base))
+    if not currs:
+        currs.add(base)
+    return currs
+
 for _sup in reversed(suppliers):
-    _curr = _sup.get('currency', 'USD')
-    if _curr != 'USD':
-        _rate = KUR.get(_curr, 1.0)
+    _currs   = _sup_currencies(_sup)
+    _foreign = sorted(c for c in _currs if c != "USD")
+    if _foreign:
+        _parts = ", ".join(f"1 {c} = {KUR.get(c, 1.0):.4f} USD" for c in _foreign)
+        _orij  = ", ".join(sorted(_currs))
         NOTLAR.insert(0,
-            f"\u2139 {_sup['name']} \u2013 Teklif orijinalinde {_curr} cinsinden verilmistir; "
-            f"1 {_curr} = {_rate:.4f} USD ({KUR_TARIHI}) kuru ile USD'ye cevirilmistir."
+            f"\u2139 {_sup['name']} \u2013 Orijinal para birimi ({_orij}); "
+            f"{_parts} ({KUR_TARIHI}) kuru ile USD'ye cevirilmistir."
         )
 
 # ── Yardimci fonksiyonlar ─────────────────────────────────────────────────────
@@ -55,6 +70,11 @@ def fn(bold=False, color="000000", size=9, italic=False):
 
 def al(h="center", v="center", wrap=False):
     return Alignment(horizontal=h, vertical=v, wrap_text=wrap)
+
+def item_curr(sup, n):
+    """Kalem n icin gecerli para birimi: item_currency override > supplier currency.
+    Hedef DAIMA USD; bu fonksiyon yalnizca KAYNAK para birimini doner."""
+    return sup.get("item_currency", {}).get(n, sup.get("currency", "USD"))
 
 # Sabit stiller
 HEADER_F = fl("1F3864");  HEADER_FN = fn(bold=True, color="FFFFFF", size=10)
@@ -147,7 +167,7 @@ for ri, item in enumerate(rfq_items):
     for sup in suppliers:
         p = sup["prices"].get(n)
         if p is not None:
-            curr = sup.get("currency", "USD")
+            curr = item_curr(sup, n)
             valid[sup["name"]] = p * KUR.get(curr, 1.0)
 
     min_p = min(valid.values()) if valid else None
@@ -156,7 +176,7 @@ for ri, item in enumerate(rfq_items):
     for i, sup in enumerate(suppliers):
         sc = cs(i)
         p    = sup["prices"].get(n)
-        curr = sup.get("currency", "USD")
+        curr = item_curr(sup, n)
         sf   = fl(sup["color"])
 
         p_usd = (round(p * KUR.get(curr, 1.0), 4) if curr != "USD" else p) if p is not None else None
@@ -225,10 +245,10 @@ ws.cell(gt, FIXED).fill = GT_F   # D{gt}: regular cell → right=medium border
 grand = {}
 for i, sup in enumerate(suppliers):
     sc   = cs(i)
-    curr = sup.get("currency", "USD")
+    curr = sup.get("currency", "USD")   # kit'ler icin varsayilan birim
     grand[sup["name"]] = (
         sum(
-            sup["prices"][item["item"]] * item["qty"] * KUR.get(curr, 1.0)
+            sup["prices"][item["item"]] * item["qty"] * KUR.get(item_curr(sup, item["item"]), 1.0)
             for item in rfq_items
             if sup["prices"].get(item["item"]) is not None
         ) +

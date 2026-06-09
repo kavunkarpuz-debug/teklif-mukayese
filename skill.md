@@ -131,18 +131,34 @@ Script çıktısından şunları çıkar:
 
 ---
 
-### Adım 4 — Kur verisi (SADECE yabancı para birimi varsa)
+### Adım 4 — Kur verisi (HEDEF DAİMA USD)
 
-Veri çıkardıktan sonra kontrol et:
+> 🔒 **DEĞİŞMEZ KURAL:** Mukayese tablosu **HER ZAMAN tek para birimi = USD** bazlıdır.
+> Hedef asla EUR / TL / GBP olamaz. Tüm yabancı para birimleri USD'ye çevrilir.
+> **ASLA tahmin yapma, ASLA 1 EUR = 1 USD (1:1) kabul etme.** Kullanıcı kur vermese bile
+> **DAİMA canlı kur çek.** Kullanıcı kur verirse onu kullan, vermezse otomatik çek.
+
+Veri çıkardıktan sonra tekliflerde geçen TÜM para birimlerini topla (USD, EUR, TRY, GBP, …):
 
 ```
-Tüm teklifler aynı para biriminde mi?
-  → EVET (hepsi USD):  KUR = {"USD": 1.0},  KUR_TARIHI = "Tum teklifler USD"
-  → EVET (hepsi EUR):  KUR = {"EUR": 1.0},  KUR_TARIHI = "Tum teklifler EUR"
-  → HAYIR (karışık): WebFetch → https://api.exchangerate-api.com/v4/latest/USD
+Tüm fiyatlar zaten USD mi?
+  → EVET:  KUR = {"USD": 1.0},  KUR_TARIHI = "Tum teklifler USD"
+  → HAYIR (USD dışında en az bir birim varsa — hepsi aynı yabancı birim olsa bile):
+      DAİMA canlı kur çek:
+      WebFetch → https://api.exchangerate-api.com/v4/latest/USD
+      Dönen veri: 1 USD = X EUR, 1 USD = Y TRY, 1 USD = Z GBP ...
+      KUR dict "1 birim yabancı = kaç USD" formatındadır → değerleri TERS çevir:
+        KUR["EUR"] = 1 / X   (örn. 1 USD = 0.92 EUR → 1/0.92 = 1.0870)
+        KUR["TRY"] = 1 / Y
+        KUR["GBP"] = 1 / Z
+      KUR["USD"] = 1.0 her zaman eklenir.
+      KUR_TARIHI = bugünün tarihi (GG.AA.YYYY)
 ```
 
-Kur çekilemezse dur, tahmin yapma.
+**Kur çekilemezse DUR** — kullanıcıdan iste, ASLA tahmin etme, ASLA 1:1 kullanma.
+
+**Kullanıcı kur verirse:** Verilen kuru kullan (örn. "1 EUR = 1.15 USD" → KUR["EUR"] = 1.15),
+ama diğer eksik birimleri yine canlı çek. Hedef yine USD.
 
 ---
 
@@ -338,7 +354,23 @@ NOTLAR = [
 
 ## ÖZEL DURUMLAR
 
-**Para birimi dönüşümü:** `currency: "EUR"` yaz → script otomatik dönüştürür.
+**Para birimi dönüşümü:** `currency: "EUR"` yaz → script otomatik USD'ye dönüştürür.
+Hedef DAİMA USD'dir (bkz. Adım 4).
+
+**Firma içi KARIŞIK para birimi (kalem bazında farklı birim):** Bazı tedarikçiler aynı
+teklifte kalem kalem farklı para birimi kullanır (örn. fallarrester USD, göz duşu EUR,
+gözlük TL, el feneri GBP). Bu durumda `currency` varsayılan birimi belirtir, istisna
+kalemler `item_currency` ile override edilir — **manuel USD'ye çevirmeye GEREK YOK,
+script kalem bazında çevirir:**
+```python
+{
+    "name": "Guclu", "currency": "EUR",          # varsayilan birim
+    "item_currency": {10: "TRY", 15: "GBP", 16: "USD"},  # istisna kalemler
+    "prices": {4: 830.0, 10: 380.0, 15: 31.5, 16: 1.0, ...},  # her biri kendi biriminde
+}
+```
+`KUR` dict'inde geçen tüm birimler (EUR, TRY, GBP, …) bulunmalı (Adım 4'te canlı çekilir).
+Otomatik "Anomaliler & Notlar" satırı firmanın tüm orijinal birimlerini listeler.
 
 **Ekstra ücretler:** Tedarikçi belge/nakliye ücreti eklemişse Grand Total'dan önce
 satır ekle. Arka plan `#FFF2CC`, italik. Grand Total formülüne dahil et.
@@ -383,6 +415,23 @@ Her execution sonunda şu soruyu sor:
 - Orijinal dosyalara dokunma
 - Kur çekilemezse dur, tahmin yapma
 - `$ -` veya boş fiyat veya `NO QUOTE` → `None`
+
+---
+
+## VAULT ENTEGRASYONU
+
+**İlgili Topic:** `Topics/Satin-Alma-Otomasyonu.md`
+
+Skill tamamlandıktan sonra session kaydet:
+
+```bash
+PYTHONUTF8=1 python ~/.claude/skills/session-memory/scripts/obsidian_writer.py save \
+  --project "Satin-Alma-Otomasyonu" \
+  --title "Teklif mukayese: <RFQ adı kısa>" \
+  --summary "<N> tedarikçi karşılaştırıldı. En düşük: <firma> (<tutar>). En yüksek: <firma> (<tutar>). Excel oluşturuldu." \
+  --done "Teklifler okundu|Veri çıkarıldı|Excel oluşturuldu" \
+  --tags "teklif-mukayese,satinalma,excel"
+```
 
 ---
 
