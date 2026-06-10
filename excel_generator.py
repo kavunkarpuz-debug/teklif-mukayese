@@ -249,9 +249,40 @@ for i, sup in enumerate(suppliers):
         c.value = kit.get("remarks", "")
         c.fill = sf; c.font = fn(size=8); c.alignment = al(h="left", wrap=True)
 
-# ── Grand Total ───────────────────────────────────────────────────────────────
+# ── Ek Ucretler (Extra Costs) satiri ─────────────────────────────────────────
+# Tedarikciler "extra_costs": [{"label":"Ambalaj", "amount":500.0, "currency":"USD"}]
+# tanimlayabilir. Tek satir: Toplam sutununda ek ucret (USD), Remarks'ta amac.
+# Grand Total bu satiri de kapsar (SUM araligi ec_row'a kadar uzar).
 last = DS + len(rfq_items) - 1
-gt   = last + 1
+has_extra = any(sup.get("extra_costs") for sup in suppliers)
+ec_row = None
+if has_extra:
+    ec_row = last + 1
+    ws.row_dimensions[ec_row].height = 18
+    EC_F = fl("FFF2CC")
+    ws.merge_cells(f"A{ec_row}:{get_column_letter(FIXED-1)}{ec_row}")
+    c = ws[f"A{ec_row}"]
+    c.value = "Ek Ucretler (Extra Costs)"
+    c.fill = EC_F; c.font = fn(bold=True, italic=True, size=9); c.alignment = al(h="left")
+    ws.cell(ec_row, FIXED).fill = EC_F
+    for i, sup in enumerate(suppliers):
+        sc   = cs(i)
+        ecs  = sup.get("extra_costs", [])
+        curr = sup.get("currency", "USD")
+        amt  = sum(e["amount"] * KUR.get(e.get("currency", curr), 1.0) for e in ecs)
+        lbl  = "; ".join(e["label"] for e in ecs)
+        ws.cell(ec_row, sc).fill = EC_F
+        c = ws.cell(ec_row, sc + 1, amt if ecs else "")
+        c.fill = EC_F; c.font = fn(size=9, italic=True); c.alignment = al(h="right")
+        if ecs:
+            c.number_format = NUM
+        ws.cell(ec_row, sc + 2).fill = EC_F
+        c = ws.cell(ec_row, sc + 3, lbl)
+        c.fill = EC_F; c.font = fn(size=8, italic=True); c.alignment = al(h="left", wrap=True)
+
+# ── Grand Total ───────────────────────────────────────────────────────────────
+sum_end = ec_row if ec_row else last
+gt   = (ec_row if ec_row else last) + 1
 ws.row_dimensions[gt].height = 22
 
 ws.merge_cells(f"A{gt}:{get_column_letter(FIXED-1)}{gt}")
@@ -269,10 +300,11 @@ for i, sup in enumerate(suppliers):
             for item in rfq_items
             if sup["prices"].get(item["item"]) is not None
         ) +
-        sum(kit["total"] * KUR.get(curr, 1.0) for kit in sup.get("kits", []))
+        sum(kit["total"] * KUR.get(curr, 1.0) for kit in sup.get("kits", [])) +
+        sum(e["amount"] * KUR.get(e.get("currency", curr), 1.0) for e in sup.get("extra_costs", []))
     )
     tc = get_column_letter(sc + 1)
-    dr = f"{tc}{DS}:{tc}{last}"
+    dr = f"{tc}{DS}:{tc}{sum_end}"
     for j in range(SPW):
         c = ws.cell(gt, sc + j); c.fill=GT_F; c.border=DBL_TOP
         if j == 1:

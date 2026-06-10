@@ -388,8 +388,16 @@ script kalem bazında çevirir:**
 `KUR` dict'inde geçen tüm birimler (EUR, TRY, GBP, …) bulunmalı (Adım 4'te canlı çekilir).
 Otomatik "Anomaliler & Notlar" satırı firmanın tüm orijinal birimlerini listeler.
 
-**Ekstra ücretler:** Tedarikçi belge/nakliye ücreti eklemişse Grand Total'dan önce
-satır ekle. Arka plan `#FFF2CC`, italik. Grand Total formülüne dahil et.
+**Ekstra ücretler:** Tedarikçi belge/nakliye/ambalaj ücreti eklemişse supplier bloğuna
+`extra_costs` ekle → generator otomatik olarak Grand Total'dan ÖNCE tek bir "Ek Ucretler"
+satırı basar (Toplam sütununda tutar, Remarks sütununda amaç), tutarı Grand Total'a dahil eder.
+```python
+"extra_costs": [
+    {"label": "Ambalaj ucreti", "amount": 500.0},                  # supplier currency
+    {"label": "Navlun+Sigorta", "amount": 1787.0, "currency": "USD"},
+],
+```
+Arka plan `#FFF2CC`, italik. Birden fazla ücret aynı satırda toplanır, etiketler `;` ile birleşir.
 
 **Matematik kontrolü:** Tedarikçi kendi toplamını yazmışsa `birim × qty` ile karşılaştır.
 Fark varsa özette uyar, tabloda hesaplanan değeri kullan.

@@ -66,6 +66,12 @@ suppliers = [
     #     "payment":  "100% T/T Advance",
     #     "incoterm": "EXW China",
     #     "location": "China",
+    #     # Opsiyonel: EK UCRETLER — ambalaj/navlun/sigorta vb. Grand Total'a EKLENIR.
+    #     # En altta "Ek Ucretler" satirinda: Toplam sutununda tutar, Remarks'ta amac.
+    #     # "extra_costs": [
+    #     #     {"label": "Ambalaj ucreti (Packing)", "amount": 500.0},          # supplier currency
+    #     #     {"label": "Navlun+Sigorta (CIF)",     "amount": 1787.0, "currency": "USD"},
+    #     # ],
     # },
 ]
 
