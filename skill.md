@@ -89,13 +89,19 @@ Script çıktısından şunları çıkar:
     "delivery":  "6 to 8 Weeks",        # varsayilan teslim suresi
     # Opsiyonel — kalem bazli farkli teslim suresi varsa:
     # "delivery_times": {3: "Stokta", 7: "8-10 Hafta"},  # eksikler "delivery"'e duser
+    # Opsiyonel — REMARKS sutunu (4. sutun): rulman markasi, firma ek bilgisi vb.
+    # "remarks": "Tum kalemler SKF marka",        # varsayilan (tum fiyatli kalemler)
+    # "remarks_times" yerine kalem bazli: "item_remarks":
+    # "item_remarks": {1: "FAG NJ orijinal", 3: "SKF muadil"},  # eksikler "remarks"'e duser
+    #   NOT: N/A (fiyat verilmeyen) kalemde SADECE item_remarks gosterilir; genel "remarks" yazilmaz.
     "payment":   "100% T/T Advance",
     "incoterm":  "EXW China",
     "location":  "China",
     # Opsiyonel — birden fazla kalemi tek set/kit olarak fiyatlayan tedarikçiler icin:
     # "kits": [
     #     {"items": [4, 5, 6], "label": "FSA, Torque Bar & Spring Kit 1250RNT300",
-    #      "sets": 6, "unit_price": 12527.90, "total": 75167.40, "delivery": "120 Days"},
+    #      "sets": 6, "unit_price": 12527.90, "total": 75167.40, "delivery": "120 Days",
+    #      "remarks": "Komple set, Timken"},   # opsiyonel kit remarks
     # ],
     # Kit items: prices dict'te None olarak kalir; tabloda birlestirilmis hucre olarak gosterilir.
     # Grand Total: kit["total"] otomatik eklenir (hem Excel SUM formulu hem Python hesabi).
@@ -108,6 +114,16 @@ Script çıktısından şunları çıkar:
 1. P/N kodu varsa → direkt eşleştir
 2. Yoksa → açıklama benzerliği %70+
 3. Eşleşme yok veya fiyat `$ -` veya `NO QUOTE` → `None`
+
+**REMARKS sütunu (4. sütun) — her tedarikçi için kalem bazında doldur:**
+Teklifte geçen, fiyat/teslim dışındaki ilgili her ek bilgi buraya yazılır:
+- **Rulman markası / muadil bilgisi** (örn. "SKF orijinal", "FAG muadil", "Timken")
+- Teklife eklenen menşei, parti/lot, OEM/aftermarket ayrımı
+- Garanti, sertifika, minimum sipariş, kısmi teslim gibi kaleme özel şart
+- N/A kalemde firmanın belirttiği neden ("üretimden kalktı", "muadil önerildi")
+
+Yazım: tüm kalemlere aynı bilgi (örn. tek marka) → `"remarks"`; kalem kalem farklı →
+`"item_remarks": {1: "FAG", 3: "SKF muadil"}`. N/A kaleminde sadece `item_remarks` görünür.
 
 **Anomali Tespiti — NOTLAR listesi için aktif ara:**
 
@@ -216,8 +232,8 @@ AI_ANALIZ = [
 ## ÇIKTI YAPISI
 
 ```
-Satır 1  │ [GYP + RFQ Adı]  │ Firma1 ─── │ Firma2 ─── │ ...
-Satır 2  │ Item│Spec│Qty│Unit│ Birim(USD)│Toplam(USD)│Teslim│ ...
+Satır 1  │ [GYP + RFQ Adı]  │ Firma1 ─────── │ Firma2 ─────── │ ...
+Satır 2  │ Item│Spec│Qty│Unit│ Birim(USD)│Toplam(USD)│Teslim│Remarks│ ...
 ─────────┤─────────────────────────────────────────────────
 Satır 3+ │ veri satırları (N/A gri, min yeşil, max kırmızı)
 ...      │

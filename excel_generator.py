@@ -76,6 +76,11 @@ def item_curr(sup, n):
     Hedef DAIMA USD; bu fonksiyon yalnizca KAYNAK para birimini doner."""
     return sup.get("item_currency", {}).get(n, sup.get("currency", "USD"))
 
+def item_remark(sup, n):
+    """Kalem n icin remarks metni: item_remarks override > supplier remarks (varsayilan).
+    Rulman markasi, firma ek bilgisi vb. burada gosterilir."""
+    return sup.get("item_remarks", {}).get(n, sup.get("remarks", "")) or ""
+
 # Sabit stiller
 HEADER_F = fl("1F3864");  HEADER_FN = fn(bold=True, color="FFFFFF", size=10)
 GT_F     = fl("1F3864");  GT_FN     = fn(bold=True, color="FFFFFF", size=10)
@@ -86,7 +91,7 @@ NUM      = "#,##0.00"
 DBL_TOP  = Border(top=Side(style="double"))
 
 FIXED = 4   # A=Item  B=Spec  C=Qty  D=Unit
-SPW   = 3   # sutun sayisi/tedarikci: Birim(USD) | Toplam(USD) | Teslim
+SPW   = 4   # sutun sayisi/tedarikci: Birim(USD) | Toplam(USD) | Teslim | Remarks
 
 def cs(i):
     """i. tedarikcinin baslangic sutunu (1-tabanli)"""
@@ -133,7 +138,7 @@ for col, h in enumerate(["Item", "Specification / Description", "Qty (RFQ)", "Un
 
 for i, sup in enumerate(suppliers):
     sc = cs(i)
-    for j, h in enumerate(["Unit Price\n(USD)", "Total\n(USD)", "Lead\nTime"]):
+    for j, h in enumerate(["Unit Price\n(USD)", "Total\n(USD)", "Lead\nTime", "Remarks"]):
         c = ws.cell(row=2, column=sc + j, value=h)
         c.fill = fl(sup["color"])
         c.font = fn(bold=True, color="1F3864", size=9)
@@ -187,12 +192,17 @@ for ri, item in enumerate(rfq_items):
             for j in range(3):
                 c = ws.cell(r, sc + j, "N/A")
                 c.fill = NA_F; c.font = NA_FN; c.alignment = al()
+            # Remarks: N/A kaleminde SADECE kaleme ozel aciklama (orn. "uretimden kalkti");
+            # firmanin genel "remarks" varsayilani teklif verilmeyen kaleme yazilmaz.
+            c = ws.cell(r, sc + 3, sup.get("item_remarks", {}).get(n, ""))
+            c.fill = NA_F; c.font = NA_FN; c.alignment = al(h="left", wrap=True)
         else:
             uc = get_column_letter(sc)
             _dt  = sup.get("delivery_times", {}).get(n, sup["delivery"])
             c = ws.cell(r, sc,     p_usd);               c.fill=sf; c.font=fn(size=9); c.number_format=NUM; c.alignment=al(h="right")
             c = ws.cell(r, sc + 1, f"={uc}{r}*C{r}");   c.fill=sf; c.font=fn(size=9); c.number_format=NUM; c.alignment=al(h="right")
             c = ws.cell(r, sc + 2, _dt);                 c.fill=sf; c.font=fn(size=9); c.alignment=al()
+            c = ws.cell(r, sc + 3, item_remark(sup, n)); c.fill=sf; c.font=fn(size=8); c.alignment=al(h="left", wrap=True)
 
             unit_cell = ws.cell(r, sc)
             if   min_p is not None and p_usd == min_p: unit_cell.fill = GREEN_F
@@ -210,11 +220,13 @@ for i, sup in enumerate(suppliers):
         ucl  = get_column_letter(sc)
         tcl  = get_column_letter(sc + 1)
         ltcl = get_column_letter(sc + 2)
+        rcl  = get_column_letter(sc + 3)
 
         if r_e > r_s:
             ws.merge_cells(f"{ucl}{r_s}:{ucl}{r_e}")
             ws.merge_cells(f"{tcl}{r_s}:{tcl}{r_e}")
             ws.merge_cells(f"{ltcl}{r_s}:{ltcl}{r_e}")
+            ws.merge_cells(f"{rcl}{r_s}:{rcl}{r_e}")
 
         # Birim fiyat hücresi: kit etiketi + set bilgisi
         c = ws.cell(r_s, sc)
@@ -231,6 +243,11 @@ for i, sup in enumerate(suppliers):
         c = ws.cell(r_s, sc + 2)
         c.value = kit.get("delivery", sup["delivery"])
         c.fill = sf; c.font = fn(italic=True, size=8); c.alignment = al()
+
+        # Remarks (kit icin tek aciklama)
+        c = ws.cell(r_s, sc + 3)
+        c.value = kit.get("remarks", "")
+        c.fill = sf; c.font = fn(size=8); c.alignment = al(h="left", wrap=True)
 
 # ── Grand Total ───────────────────────────────────────────────────────────────
 last = DS + len(rfq_items) - 1
@@ -256,7 +273,7 @@ for i, sup in enumerate(suppliers):
     )
     tc = get_column_letter(sc + 1)
     dr = f"{tc}{DS}:{tc}{last}"
-    for j in range(3):
+    for j in range(SPW):
         c = ws.cell(gt, sc + j); c.fill=GT_F; c.border=DBL_TOP
         if j == 1:
             c.value = f"=SUM({dr})"
@@ -303,7 +320,7 @@ ws.column_dimensions["C"].width = 8
 ws.column_dimensions["D"].width = 6
 for i in range(len(suppliers)):
     sc = cs(i)
-    for offset, width in [(0, 14), (1, 14), (2, 14)]:
+    for offset, width in [(0, 14), (1, 14), (2, 14), (3, 30)]:
         ws.column_dimensions[get_column_letter(sc + offset)].width = width
 
 ws.freeze_panes = "A3"

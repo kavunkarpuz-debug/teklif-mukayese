@@ -1,0 +1,15 @@
+# Gizli bilgi (global kural)
+*.env
+.env*
+*credentials*
+*secrets*
+*-key*
+
+# Python
+__pycache__/
+*.pyc
+
+# Test / gecici ciktilar
+_test_*
+*.xlsx
+veri.py

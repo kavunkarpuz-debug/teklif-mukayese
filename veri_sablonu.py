@@ -56,6 +56,13 @@ suppliers = [
     #     #     3: "Stokta / 1-2 Gun",     # kalem 3 icin ozel sure
     #     #     7: "8-10 Hafta",           # kalem 7 icin ozel sure
     #     # },                              # eksik kalemler "delivery"'e duser
+    #     # Opsiyonel: REMARKS sutunu (4. sutun) — rulman markasi, firma ek bilgisi vb.
+    #     # "remarks": "Tum kalemler SKF marka",   # varsayilan (tum kalemler icin)
+    #     # "item_remarks": {                       # kalem bazli aciklama (override)
+    #     #     1: "FAG NJ marka, orijinal",
+    #     #     3: "SKF muadil, 4-6 hafta dogrulama gerekiyor",
+    #     #     7: "Uretimden kalkti — muadil onerildi",
+    #     # },                                       # eksik kalemler "remarks"'e duser
     #     "payment":  "100% T/T Advance",
     #     "incoterm": "EXW China",
     #     "location": "China",
