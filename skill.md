@@ -26,7 +26,7 @@ Güney Yıldızı Petrol (GYP) için tedarikçi tekliflerini karşılaştırır.
 
 ---
 
-## AKIŞ — 5 ADIM
+## AKIŞ — 6 ADIM
 
 ### Adım 1 — Klasörü tara (Bash)
 
@@ -64,8 +64,35 @@ python -m pip install extract-msg   # MSG için
 pip install python-docx             # Word için
 ```
 
-**Görsel PDF:** pdfplumber "Metin çıkarılamadı" uyarısı verirse →
-Read tool ile PDF'i direkt aç (Claude multimodal görür). Subagent AÇMA.
+**Görsel PDF:** pdfplumber "Metin çıkarılamadı" uyarısı verirse → Read tool ile PDF'i
+direkt aç (Claude multimodal görür). Subagent AÇMA. Bu durumda gözle okuma zaten
+mecburidir; ama Adım 2b gereği **her teklifte** gözle doğrulama yapılır.
+
+---
+
+### Adım 2b — Gözle doğrula (ZORUNLU)
+
+Metin çıkarımı başarılı olsa bile her tedarikçinin fiyat sayfasını Read tool ile aç
+ve çıkarılan veriyle karşılaştır.
+
+**Neden:** pdfplumber düz metin döndürür, kolon hizası kaybolur. Çok kolonlu bir fiyat
+tablosunda bir kalemin fiyatı komşu satıra kayabilir ve bu **sessizce** olur — hiçbir
+uyarı çıkmaz, çıktı düzgün görünür, mukayese tamamen yanlış olur. Çıkarımın çökmesi
+tehlikeli değildir (gürültülüdür, fark edilir); tehlikeli olan başarılı görünüp yanlış
+üretmesidir.
+
+**Karşılaştır:** kalem sayısı, her birim fiyat, para birimi, toplam.
+
+**Özellikle metin çıkarımının kaybettiklerini ara:**
+- Üstü çizili eski fiyat, elle düzeltme, kaşe/imza ile eklenmiş not
+- Dipnot: "KDV hariç", "10'lu set fiyatıdır", "nakliye hariç", "fiyatlar X gün geçerli"
+- Sayfa arasında bölünmüş tablo — devam sayfasındaki kalemler atlanmış olabilir
+- Toplamın altındaki indirim / iskonto satırı
+- Adet kademesine göre değişen fiyat (100 adet üstü farklı birim fiyat)
+- Aynı kalem için birden fazla marka/opsiyon fiyatı
+
+**Tutarsızlık bulursan DUR ve kullanıcıya sor.** Hangi kaynağın doğru olduğuna sessizce
+karar verme — PDF'te gördüğünü ve scriptin çıkardığını yan yana göster.
 
 ---
 
