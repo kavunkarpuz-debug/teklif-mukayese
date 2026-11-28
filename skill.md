@@ -214,9 +214,9 @@ ama diğer eksik birimleri yine canlı çek. Hedef yine USD.
 ```
 1. Write tool → "KLASOR_YOLU/veri.py" (bkz. veri_sablonu.py şablonu)
 2. Bash ile çalıştır:
-   python "C:\Users\tugrademirors\.claude\skills\teklif mukayese\excel_generator.py" "KLASOR_YOLU/veri.py"
-3. Excel otomatik oluşur
-4. __pycache__ klasörünü sil — veri.py'yi SILME (proje verisi, yeni teklif gelince güncellenir)
+   python -B "C:\Users\tugrademirors\.claude\skills\teklif mukayese\excel_generator.py" "KLASOR_YOLU/veri.py"
+3. Excel otomatik oluşur. `-B` sayesinde proje klasöründe __pycache__ oluşmaz.
+   veri.py proje verisidir, silinmez (yeni teklif gelince güncellenir).
 ```
 
 **Yeni teklif geldiğinde:** veri.py'yi yeniden yazmak yerine `suppliers` listesine yeni blok ekle → generator'ı tekrar çalıştır → Excel otomatik genişler.
@@ -383,7 +383,7 @@ yeni bir dosya varsa → bu akışı uygula.
 
 6. **AI_ANALIZ'i güncelle** — revizyon fiyat sıralamasını değiştiriyorsa yeniden yaz
 
-7. **Excel'i yeniden üret** → `__pycache__` sil, veri.py koru
+7. **Excel'i yeniden üret** → `python -B` ile çalıştır, veri.py koru
 
 ### Revizyon notu örneği
 ```python
@@ -466,23 +466,6 @@ Her execution sonunda şu soruyu sor:
 - Orijinal dosyalara dokunma
 - Kur çekilemezse dur, tahmin yapma
 - `$ -` veya boş fiyat veya `NO QUOTE` → `None`
-
----
-
-## VAULT ENTEGRASYONU
-
-**İlgili Topic:** `Topics/Satin-Alma-Otomasyonu.md`
-
-Skill tamamlandıktan sonra session kaydet:
-
-```bash
-PYTHONUTF8=1 python ~/.claude/skills/session-memory/scripts/obsidian_writer.py save \
-  --project "Satin-Alma-Otomasyonu" \
-  --title "Teklif mukayese: <RFQ adı kısa>" \
-  --summary "<N> tedarikçi karşılaştırıldı. En düşük: <firma> (<tutar>). En yüksek: <firma> (<tutar>). Excel oluşturuldu." \
-  --done "Teklifler okundu|Veri çıkarıldı|Excel oluşturuldu" \
-  --tags "teklif-mukayese,satinalma,excel"
-```
 
 ---
 
