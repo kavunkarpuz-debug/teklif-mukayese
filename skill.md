@@ -28,11 +28,10 @@ Güney Yıldızı Petrol (GYP) için tedarikçi tekliflerini karşılaştırır.
 
 ## AKIŞ — 6 ADIM
 
-### Adım 1 — Klasörü tara (Bash)
+### Adım 1 — Klasörü tara (Glob)
 
-```bash
-ls "KLASOR_YOLU"
-```
+`Glob` aracıyla klasördeki dosyaları listele (`path`: KLASOR_YOLU, `pattern`: `*`). Türkçe karakterli
+yollarda shell'den daha güvenilirdir.
 
 - RFQ: adında "RFQ", "Talep", "List", "Inquiry" geçen dosya (.docx / .pdf / .xlsx)
 - Teklifler: PDF, Excel, Word (.docx) ve **Outlook MSG (.msg)** dosyaları
