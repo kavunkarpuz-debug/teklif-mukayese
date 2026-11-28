@@ -176,10 +176,9 @@ Yazım: tüm kalemlere aynı bilgi (örn. tek marka) → `"remarks"`; kalem kale
 
 ### Adım 4 — Kur verisi (HEDEF DAİMA USD)
 
-> 🔒 **DEĞİŞMEZ KURAL:** Mukayese tablosu **HER ZAMAN tek para birimi = USD** bazlıdır.
-> Hedef asla EUR / TL / GBP olamaz. Tüm yabancı para birimleri USD'ye çevrilir.
-> **ASLA tahmin yapma, ASLA 1 EUR = 1 USD (1:1) kabul etme.** Kullanıcı kur vermese bile
-> **DAİMA canlı kur çek.** Kullanıcı kur verirse onu kullan, vermezse otomatik çek.
+> Mukayese tablosu tek para birimiyle, USD ile kurulur; EUR / TL / GBP dahil tüm birimler
+> USD'ye çevrilir. Kuru tahmin etme ve birimleri 1:1 sayma — yanlış kur firma sıralamasını
+> bozar. Kullanıcı kur verdiyse onu kullan, vermediyse canlı kur çek.
 
 Veri çıkardıktan sonra tekliflerde geçen TÜM para birimlerini topla (USD, EUR, TRY, GBP, …):
 
@@ -198,7 +197,7 @@ Tüm fiyatlar zaten USD mi?
       KUR_TARIHI = bugünün tarihi (GG.AA.YYYY)
 ```
 
-**Kur çekilemezse DUR** — kullanıcıdan iste, ASLA tahmin etme, ASLA 1:1 kullanma.
+**Kur çekilemezse dur** ve kullanıcıdan kur iste.
 
 **Kullanıcı kur verirse:** Verilen kuru kullan (örn. "1 EUR = 1.15 USD" → KUR["EUR"] = 1.15),
 ama diğer eksik birimleri yine canlı çek. Hedef yine USD.
@@ -207,9 +206,7 @@ ama diğer eksik birimleri yine canlı çek. Hedef yine USD.
 
 ### Adım 5 — Excel üret (Write + 1 Bash)
 
-**ESKI YÖNTEM ❌:** excel_generator.py'yi kopyalayıp temp dosyaya yaz (500 satır)
-
-**YENİ YÖNTEM ✅:** Sadece veri.py dosyasını proje klasörüne yaz (~40 satır)
+Sadece veri.py dosyasını proje klasörüne yaz (~40 satır); excel_generator.py'yi kopyalama veya düzenleme.
 
 ```
 1. Write tool → "KLASOR_YOLU/veri.py" (bkz. veri_sablonu.py şablonu)
